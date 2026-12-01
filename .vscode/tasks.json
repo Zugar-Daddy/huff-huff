@@ -1,0 +1,14 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+      {
+          "label": "compile and run",
+          "type": "shell",
+          "command": "cd \"${fileDirname}\" && gcc -o \"${fileBasenameNoExtension}\" \"${fileBasename}\" && ./\"${fileBasenameNoExtension}\" > output.txt",
+          "group": {
+              "kind": "build",
+              "isDefault": true
+          }
+      }
+	]
+}
