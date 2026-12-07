@@ -37,27 +37,32 @@ typedef struct MinHeap{
 void sift_up(MinHeap* heap, int i){
     if(!heap) return;
     
-    while(i > 0 && heap->arr[i]->freq < heap->arr[i / 2]->freq){
-        swap(&(heap->arr[i]), &(heap->arr[i / 2]));
-        i /= 2;
+    while(i > 0 && heap->arr[i]->freq < heap->arr[(i - 1) / 2]->freq){
+        swap(&(heap->arr[i]), &(heap->arr[(i - 1) / 2]));
+        i = (i - 1) / 2;
     }
 }
 
 void sift_down(MinHeap* heap){
     if(!heap) return;
 
-    int curr = 0;
-    short is_left = 1;
-    int greater_child = heap->arr[curr * 2 + 1]->freq > heap->arr[curr * 2 + 2]->freq ? 
-                           (is_left = 1, curr * 2 + 1) : (is_left = 0, curr * 2 + 2);
+    size_t curr = 0;
+    while (1) {
+        size_t left = curr * 2 + 1;
+        size_t right = curr * 2 + 2;
+        size_t smallest = curr;
 
-    while(greater_child < heap->size && heap->arr[curr]->freq > heap->arr[greater_child]->freq){
-        swap(&heap->arr[curr], &heap->arr[greater_child]);
-        curr = greater_child;
-        greater_child = heap->arr[curr * 2 + 1]->freq > heap->arr[curr * 2 + 2]->freq ? 
-                           (is_left = 1, curr * 2 + 1) : (is_left = 0, curr * 2 + 2);
+        if (left < heap->size && heap->arr[left]->freq < heap->arr[smallest]->freq) {
+            smallest = left;
+        }
+        if (right < heap->size && heap->arr[right]->freq < heap->arr[smallest]->freq) {
+            smallest = right;
+        }
+        if (smallest == curr) break;
+
+        swap(&heap->arr[curr], &heap->arr[smallest]);
+        curr = smallest;
     }
-
 }
 void push(MinHeap* heap, Node* node){
     if(!heap || !node) return;
@@ -66,16 +71,16 @@ void push(MinHeap* heap, Node* node){
     sift_up(heap, heap->size - 1);
 }
 
-void pop(MinHeap* heap){
-    if(!heap) return;
-    // Node temp = *(heap->arr[0]);
+Node* pop(MinHeap* heap){
+    if(!heap || heap->size == 0) return NULL;
 
+    Node* temp = (heap->arr[0]);
     swap(&heap->arr[heap->size - 1], &heap->arr[0]);
-    free(heap->arr[heap->size - 1]);
+    // free(heap->arr[heap->size - 1]);
     heap->arr[--heap->size] = NULL;
     sift_down(heap);
 
-    // return temp;
+    return temp;
 }
 
 
@@ -130,16 +135,16 @@ int main(){
     // qsort(heap.arr, distincts, sizeof(Node*), compare_nodes);
 
     // debug x2
-    // Node* arr[distincts];
-    // for(int i = 0; i < distincts; i++){
-    //     Node temp = pop(&heap);
-    //     arr[i] = &temp;
-    // }
+    Node* arr[distincts];
+    for(int i = 0; i < distincts; i++){
+        Node* temp = pop(&heap);
+        arr[i] = temp;
+    }
 
     printf("Sorted Elements:\n");
     for(int i = 0; i < distincts; i++){
-        printf("Char %c appears %zu times\n", heap.arr[i]->data, heap.arr[i]->freq);        
-        // printf("Char %c appears %zu times\n", arr[i]->data, arr[i]->freq);        
+        // printf("Char %c appears %zu times\n", heap.arr[i]->data, heap.arr[i]->freq);        
+        printf("Char %c appears %zu times\n", arr[i]->data, arr[i]->freq);        
     }
 
     fclose(f);
