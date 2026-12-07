@@ -28,31 +28,3 @@ Char s appears 4 times
 Char w appears 2 times
 Char y appears 1 times
 
-Sorted Elements:
-Char $ appears 1 times
-Char 8 appears 1 times
-Char d appears 1 times
-Char e appears 1 times
-Char h appears 1 times
-Char m appears 1 times
-Char p appears 1 times
-Char H appears 1 times
-Char r appears 1 times
-Char y appears 1 times
-Char T appears 1 times
-Char a appears 1 times
-Char @ appears 2 times
-Char 3 appears 2 times
-Char w appears 2 times
-Char 2 appears 2 times
-Char l appears 2 times
-Char o appears 2 times
-Char 1 appears 2 times
-Char i appears 2 times
-Char # appears 3 times
-Char 9 appears 3 times
-Char   appears 3 times
-Char 0 appears 3 times
-Char s appears 4 times
-Char ( appears 4 times
-Char ) appears 5 times

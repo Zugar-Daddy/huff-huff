@@ -1,34 +1,21 @@
-#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
-
-// #define TEST_MALLOC(x) do { \
-//     if (!(x)) { \
-//         return EXIT_FAILURE; \
-//     } \
-// } while (0)
-
+#include <stdbool.h>
 
 typedef struct Node{
+    bool is_leaf;
     size_t freq;
     unsigned char data;
     struct Node* left;
     struct Node* right;
 } Node;
 
-// comparator for qsort
-// int compare_nodes(const void *a, const void *b){
-//     Node* nodeA = *(Node**) a;
-//     Node* nodeB = *(Node**) b;
-//     return (nodeA->freq - nodeB->freq);
-// }
 
 void swap(Node** a, Node** b){
     Node* temp = *a;
     *a = *b; *b = temp;
 }
 
-// IMPlement heap sort, MIND BLOWNN
 typedef struct MinHeap{
     Node* arr[256];
     size_t size;
@@ -52,10 +39,10 @@ void sift_down(MinHeap* heap){
         size_t right = curr * 2 + 2;
         size_t smallest = curr;
 
-        if (left < heap->size && heap->arr[left]->freq < heap->arr[smallest]->freq) {
+        if (left < heap->size && heap->arr[left]->freq < heap->arr[smallest]->freq){
             smallest = left;
         }
-        if (right < heap->size && heap->arr[right]->freq < heap->arr[smallest]->freq) {
+        if (right < heap->size && heap->arr[right]->freq < heap->arr[smallest]->freq){
             smallest = right;
         }
         if (smallest == curr) break;
@@ -74,25 +61,47 @@ void push(MinHeap* heap, Node* node){
 Node* pop(MinHeap* heap){
     if(!heap || heap->size == 0) return NULL;
 
-    Node* temp = (heap->arr[0]);
-    swap(&heap->arr[heap->size - 1], &heap->arr[0]);
-    // free(heap->arr[heap->size - 1]);
-    heap->arr[--heap->size] = NULL;
+    swap(&heap->arr[--heap->size], &heap->arr[0]);
+    Node* temp = heap->arr[heap->size];
+    heap->arr[heap->size] = NULL;
     sift_down(heap);
 
     return temp;
 }
 
-
 Node* makeNode(size_t freq, int data){
     Node* node = malloc(sizeof(Node));
     if(!node) return NULL;
-    node->data = (char) data;
+    if(data != -1){
+        node->data = (char) data;
+        node->is_leaf = true;
+    }
+    else{
+        node->is_leaf = false;
+    }
     node->freq = freq;
     node->left = NULL; node->right = NULL;
     return node;
 }
 
+// building tree
+Node* merge(MinHeap* heap){
+    Node* left = pop(heap);
+    Node* right = pop(heap);
+
+    Node* new;
+    if(left && right){
+        new = makeNode(left->freq + right->freq, -1);
+        if(!new){
+            return NULL;
+        }
+        new->left = left;
+        new->right = right;
+    }
+    push(heap, new);
+
+    return new;
+}
 
 int main(){
     // file handling
@@ -131,21 +140,26 @@ int main(){
     }
     putchar('\n');
 
-    // sorting
-    // qsort(heap.arr, distincts, sizeof(Node*), compare_nodes);
-
-    // debug x2
-    Node* arr[distincts];
-    for(int i = 0; i < distincts; i++){
-        Node* temp = pop(&heap);
-        arr[i] = temp;
+    // n elements take n - 1 merges
+    for(int i = 0; i < distincts - 1; i++){
+        if(!merge(&heap)){
+            return EXIT_FAILURE;
+        }
     }
+    
+    // heapSort
+    // Node* arr[distincts];
+    // for(int i = 0; i < distincts; i++){
+    //     Node* temp = pop(&heap);
+    //     arr[i] = temp;
+    // }
 
-    printf("Sorted Elements:\n");
-    for(int i = 0; i < distincts; i++){
+    // Debug x2
+    // printf("Sorted Elements:\n");
+    // for(int i = 0; i < distincts; i++){
         // printf("Char %c appears %zu times\n", heap.arr[i]->data, heap.arr[i]->freq);        
-        printf("Char %c appears %zu times\n", arr[i]->data, arr[i]->freq);        
-    }
+        // printf("Char %c appears %zu times\n", arr[i]->data, arr[i]->freq);        
+    // }
 
     fclose(f);
     return 0;
