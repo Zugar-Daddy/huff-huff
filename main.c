@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -89,7 +90,7 @@ Node* merge(MinHeap* heap){
     Node* left = pop(heap);
     Node* right = pop(heap);
 
-    Node* new;
+    Node* new = NULL;
     if(left && right){
         new = makeNode(left->freq + right->freq, -1);
         if(!new){
@@ -101,6 +102,35 @@ Node* merge(MinHeap* heap){
     push(heap, new);
 
     return new;
+}
+
+// huffman code for characters
+typedef struct Code{
+    unsigned char bits[256];
+    int len;
+} Code;
+
+bool give_code(Node* root, unsigned char req, short depth, Code* path, Code* out){
+    if(!root) return false;
+
+    if(root->is_leaf){
+        if(root->data == req){
+            for(int i = 0; i < depth; i++){
+                out->bits[i] = path->bits[i];
+            }
+            out->len = depth;
+            return true;
+        }
+        return false;
+    }
+    
+    path->bits[depth] = 0;
+    if(give_code(root->left, req, depth + 1, path, out)) return true;
+
+    path->bits[depth] = 1;
+    if(give_code(root->right, req, depth + 1, path, out)) return true;
+
+    return false;
 }
 
 int main(){
@@ -147,6 +177,21 @@ int main(){
         }
     }
     
+
+    // Merge is done, now we traverse
+    Code code_table[256] = {0};
+    Code path = {0, 0};
+
+    Node* root = pop(&heap);
+    for(int i = 0; i < 256; i++){
+        if(freq[i] == 0) continue;
+        
+        give_code(root, i, 0, &path, &code_table[i]);
+    }
+    
+
+
+
     // heapSort
     // Node* arr[distincts];
     // for(int i = 0; i < distincts; i++){
