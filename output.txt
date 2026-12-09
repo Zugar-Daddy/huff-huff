@@ -28,3 +28,30 @@ Char s appears 4 times
 Char w appears 2 times
 Char y appears 1 times
 
+Code for   is: 0111
+Code for # is: 0101
+Code for $ is: 110100
+Code for ( is: 000
+Code for ) is: 001
+Code for 0 is: 0100
+Code for 1 is: 11111
+Code for 2 is: 10100
+Code for 3 is: 11000
+Code for 8 is: 110101
+Code for 9 is: 0110
+Code for @ is: 11011
+Code for H is: 111011
+Code for T is: 100110
+Code for a is: 100111
+Code for d is: 100010
+Code for e is: 100011
+Code for h is: 111000
+Code for i is: 10000
+Code for l is: 10010
+Code for m is: 111001
+Code for o is: 10101
+Code for p is: 111010
+Code for r is: 111100
+Code for s is: 1011
+Code for w is: 11001
+Code for y is: 111101

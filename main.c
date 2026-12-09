@@ -115,6 +115,11 @@ bool give_code(Node* root, unsigned char req, short depth, Code* path, Code* out
 
     if(root->is_leaf){
         if(root->data == req){
+            if(depth == 0){
+                out->bits[0] = 0;
+                out->len = 1;
+                return true;
+            }
             for(int i = 0; i < depth; i++){
                 out->bits[i] = path->bits[i];
             }
@@ -190,21 +195,16 @@ int main(){
     }
     
 
+    // now we print
+    for(int i = 0; i < 256; i++){
+        if(freq[i] == 0) continue;
 
-
-    // heapSort
-    // Node* arr[distincts];
-    // for(int i = 0; i < distincts; i++){
-    //     Node* temp = pop(&heap);
-    //     arr[i] = temp;
-    // }
-
-    // Debug x2
-    // printf("Sorted Elements:\n");
-    // for(int i = 0; i < distincts; i++){
-        // printf("Char %c appears %zu times\n", heap.arr[i]->data, heap.arr[i]->freq);        
-        // printf("Char %c appears %zu times\n", arr[i]->data, arr[i]->freq);        
-    // }
+        printf("Code for %c is: ", i);
+        for(int j = 0; j < code_table[i].len; j++){
+            printf("%d", code_table[i].bits[j]);
+        }
+        putchar('\n');
+    }
 
     fclose(f);
     return 0;
