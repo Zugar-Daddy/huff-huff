@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdbool.h>
+#include <string.h>
 
 typedef struct Node{
     bool is_leaf;
@@ -21,14 +22,31 @@ typedef struct Code{
     int len;
 } Code;
 
-typedef struct BitWriter{
-    unsigned char buf;
-    int count;
-} BitWriter;
+static inline char* return_name(const char* file){
+    int n = 0;
+    while(file[n] != '.' && file[n] != '\0'){
+        n++;
+    }
+
+    char* name = (char*)malloc(n + 1);
+    if(!name) return NULL;    
+
+    memcpy(name, file, n);
+    name[n] = '\0';
+
+    return name;
+}
 
 static inline char* return_extension(char* file){
-    while(*file != '.'){
+    while(*file != '.' && *file != '\0'){
         file++;
-    }
+    }    
     return file;
+}
+
+static inline void free_tree(Node* root){
+    if(!root) return;
+    
+    free_tree(root->left); free_tree(root->right);
+    free(root);
 }
