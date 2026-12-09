@@ -25,3 +25,10 @@ typedef struct BitWriter{
     unsigned char buf;
     int count;
 } BitWriter;
+
+static inline char* return_extension(char* file){
+    while(*file != '.'){
+        file++;
+    }
+    return file;
+}

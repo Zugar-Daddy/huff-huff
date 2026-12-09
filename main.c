@@ -1,3 +1,4 @@
+#include <string.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -119,7 +120,33 @@ bool give_code(Node* root, unsigned char req, short depth, Code* path, Code* out
     return false;
 }
 
-int main(){
+int main(int argc, char* argv[]){
+    // called via "huff-huff compress susFile.txt"
+    // decompress via "huff-huff decompress susFile.huff"
+
+    if(argc < 3){
+        printf("Usage: %s <huff-huff> <compress/decompress> <file-name-with-extension>\n", argv[0]);
+        return EXIT_FAILURE;
+    }
+
+    char* extension = return_extension(argv[2]);
+    if(strcmp(argv[1], "decompress") == 0){
+        if(strcmp(extension, ".huff") == 0){
+            // decompress
+        }
+        else{
+            printf("Can't decompress a non \".huff\" file.\n");
+            return EXIT_FAILURE;
+        }
+    }
+    else if(strcmp(argv[1], "compress") == 0){
+        // compress that bitch
+    }
+    else{
+        printf("Usage: %s <huff-huff> <compress/decompress> <file-name-with-extension>\n", argv[0]);
+        return EXIT_FAILURE;
+    }
+
     // file handling
     FILE* f = fopen("susFile.txt", "rb");
     if(!f){
@@ -227,5 +254,5 @@ int main(){
 
     fclose(f);
     fclose(out);
-    return 0;
+    return EXIT_SUCCESS;
 }
