@@ -1,26 +1,12 @@
-#include <stdint.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdbool.h>
-
-typedef struct Node{
-    bool is_leaf;
-    size_t freq;
-    unsigned char data;
-    struct Node* left;
-    struct Node* right;
-} Node;
-
+#include "./Structs.h"
 
 void swap(Node** a, Node** b){
     Node* temp = *a;
     *a = *b; *b = temp;
 }
-
-typedef struct MinHeap{
-    Node* arr[256];
-    size_t size;
-} MinHeap;
 
 void sift_up(MinHeap* heap, int i){
     if(!heap) return;
@@ -105,11 +91,6 @@ Node* merge(MinHeap* heap){
 }
 
 // huffman code for characters
-typedef struct Code{
-    unsigned char bits[256];
-    int len;
-} Code;
-
 bool give_code(Node* root, unsigned char req, short depth, Code* path, Code* out){
     if(!root) return false;
 
@@ -165,11 +146,13 @@ int main(){
     MinHeap heap;
     heap.size = 0;
 
-    // debug
+    // debug + making tree + noting total bytes for code header
+    size_t total_bytes = 0;
     printf("Total Distincts: %zu\nUnsorted Elements:\n", distincts);
     for(int i = 0; i < 256; i++){
         if(freq[i] == 0) continue;
 
+        total_bytes += freq[i];
         push(&heap, makeNode(freq[i], i));        
         printf("Char %c appears %zu times\n", (char)i, freq[i]);
     }
@@ -188,24 +171,61 @@ int main(){
     Code path = {0, 0};
 
     Node* root = pop(&heap);
+
     for(int i = 0; i < 256; i++){
         if(freq[i] == 0) continue;
         
-        give_code(root, i, 0, &path, &code_table[i]);
+        give_code(root, i, 0, &path, &code_table[i]);        
     }
     
-
-    // now we print
-    for(int i = 0; i < 256; i++){
-        if(freq[i] == 0) continue;
-
-        printf("Code for %c is: ", i);
-        for(int j = 0; j < code_table[i].len; j++){
-            printf("%d", code_table[i].bits[j]);
-        }
-        putchar('\n');
+    // writing it out
+    FILE* out = fopen("out.huff", "wb");
+    if(!out) {
+        fclose(f);
+        return EXIT_FAILURE;
     }
 
+    // for decoder, writing freq and totalbytes to file
+    fwrite(&total_bytes, sizeof(size_t), 1, out);
+    fwrite(freq, sizeof(size_t), 256, out);
+
+    rewind(f);
+
+    // now we have code, writing it in file by looking in code table
+    // write codes into 8 bits
+    // then pack that bit in the unsigned char buf
+    // 3 cases: perfect fit- do nothing move on
+
+    // bit is unfilled and the next bit has more size than remaining bits-
+    // pack the remaining part in the byte and store rest for the next byte
+
+    // last bit remained, pad the remaining with 0,
+    // the header's total_bytes will take care of it, and not read remaining 0s
+
+    int in; short curr_size = 0;
+    unsigned char buf = 0;
+    while((in = fgetc(f)) != EOF){
+
+        for(int i = 0; i < code_table[(unsigned char)in].len; i++){
+            buf = (unsigned char)(buf << 1) | code_table[(unsigned char)in].bits[i];
+            curr_size++;
+
+            if(curr_size == 8){
+                putc(buf, out);
+                curr_size = 0; buf = 0;
+            }
+        }
+    }
+    if(curr_size > 0){
+        for(int i = 0; i < 8 - curr_size; i++){
+            buf = (unsigned)(buf << 1) | 0;
+        }
+        putc(buf, out);
+    }
+///////////////////////////////////////////////////////////////////////////////
+
+
     fclose(f);
+    fclose(out);
     return 0;
 }
